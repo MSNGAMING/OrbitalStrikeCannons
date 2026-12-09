@@ -118,9 +118,11 @@ public class StrikeManager implements Listener {
         double outerRadius = Math.max(5.0, maxRadius);
 
         // Gradually increase TNT count as the radius increases (approx 3.2 blocks spacing between TNTs)
-        int innerCount = Math.max(4, Math.min(30, (int) Math.round(2 * Math.PI * innerRadius / 3.2)));
-        int midCount = Math.max(8, Math.min(60, (int) Math.round(2 * Math.PI * midRadius / 3.2)));
-        int outerCount = Math.max(12, Math.min(100, (int) Math.round(2 * Math.PI * outerRadius / 3.2)));
+        // Scaled by the configured NUKE density level (LOW = 1.0x, MEDIUM = 2.0x, HIGH = 3.0x)
+        double densityMultiplier = plugin.getNukeDensity().getMultiplier();
+        int innerCount = computeRingTntCount(innerRadius, 4, 30, densityMultiplier);
+        int midCount = computeRingTntCount(midRadius, 8, 60, densityMultiplier);
+        int outerCount = computeRingTntCount(outerRadius, 12, 100, densityMultiplier);
 
         plugin.getServer().getRegionScheduler().runDelayed(plugin, skyCenter,
                 task -> spawnConcentricRing(skyCenter, innerCount, innerRadius), 15L);
@@ -130,6 +132,13 @@ public class StrikeManager implements Listener {
 
         plugin.getServer().getRegionScheduler().runDelayed(plugin, skyCenter,
                 task -> spawnConcentricRing(skyCenter, outerCount, outerRadius), 25L);
+    }
+
+    private int computeRingTntCount(double radius, int baseMin, int baseMax, double multiplier) {
+        int baseCount = Math.max(baseMin, Math.min(baseMax, (int) Math.round(2 * Math.PI * radius / 3.2)));
+        int scaled = (int) Math.round(baseCount * multiplier);
+        int scaledMax = (int) Math.round(baseMax * multiplier);
+        return Math.max(baseMin, Math.min(scaledMax, scaled));
     }
 
     /**

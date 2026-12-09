@@ -87,6 +87,25 @@ public class CommandOrbital {
                                 })
                         )
                 )
+                .then(Commands.literal("setnukedensity")
+                        .then(Commands.literal("low")
+                                .executes(context -> setDensity(plugin, context.getSource(), NukeDensity.LOW))
+                        )
+                        .then(Commands.literal("medium")
+                                .executes(context -> setDensity(plugin, context.getSource(), NukeDensity.MEDIUM))
+                        )
+                        .then(Commands.literal("high")
+                                .executes(context -> setDensity(plugin, context.getSource(), NukeDensity.HIGH))
+                        )
+                )
                 .build();
+    }
+
+    private static int setDensity(OrbitalStrikePlugin plugin, CommandSourceStack source, NukeDensity density) {
+        plugin.setNukeDensity(density);
+        source.getSender().sendMessage(
+                Component.text("Orbital NUKE TNT density set to " + density.name() + " (" + density.getMultiplier() + "x).", NamedTextColor.GREEN)
+        );
+        return Command.SINGLE_SUCCESS;
     }
 }

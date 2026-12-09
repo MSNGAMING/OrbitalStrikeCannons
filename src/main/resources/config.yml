@@ -16,6 +16,10 @@ settings:
   # Concentric rings scale proportionally to this value.
   nuke-radius: 12.0
 
+  # TNT density level for the NUKE blast within the configured radius.
+  # Valid levels: LOW (1.0x), MEDIUM (2.0x), HIGH (3.0x)
+  nuke-density: "LOW"
+
 cooldowns:
   # Cooldown values specified in seconds
   stab: 5.0

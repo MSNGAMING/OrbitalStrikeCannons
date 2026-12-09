@@ -23,6 +23,7 @@ public final class OrbitalStrikePlugin extends JavaPlugin {
     private double stabCooldownSec;
     private double nukeCooldownSec;
     private double nukeRadius;
+    private NukeDensity nukeDensity;
     private Sound stabSound;
     private Sound nukeSound;
 
@@ -55,6 +56,7 @@ public final class OrbitalStrikePlugin extends JavaPlugin {
         this.stabCooldownSec = getConfig().getDouble("cooldowns.stab", 5.0);
         this.nukeCooldownSec = getConfig().getDouble("cooldowns.nuke", 15.0);
         this.nukeRadius = Math.max(1.0, getConfig().getDouble("settings.nuke-radius", 12.0));
+        this.nukeDensity = parseNukeDensity("settings.nuke-density", NukeDensity.LOW);
         this.stabSound = parseSound("sounds.stab-launch", Sound.BLOCK_BEACON_ACTIVATE);
         this.nukeSound = parseSound("sounds.nuke-launch", Sound.ENTITY_WITHER_SPAWN);
     }
@@ -75,6 +77,24 @@ public final class OrbitalStrikePlugin extends JavaPlugin {
         this.nukeRadius = radius;
         getConfig().set("settings.nuke-radius", radius);
         saveConfig();
+    }
+
+    public void setNukeDensity(NukeDensity density) {
+        this.nukeDensity = density;
+        getConfig().set("settings.nuke-density", density.name());
+        saveConfig();
+    }
+
+    private NukeDensity parseNukeDensity(String path, NukeDensity fallback) {
+        String raw = getConfig().getString(path);
+        if (raw != null && !raw.isBlank()) {
+            try {
+                return NukeDensity.valueOf(raw.trim().toUpperCase());
+            } catch (IllegalArgumentException e) {
+                getLogger().warning("Invalid nuke-density in config: " + raw + ". Defaulting to " + fallback.name());
+            }
+        }
+        return fallback;
     }
 
     private Sound parseSound(String path, Sound fallback) {
@@ -119,6 +139,7 @@ public final class OrbitalStrikePlugin extends JavaPlugin {
     public double getStabCooldownSec() { return stabCooldownSec; }
     public double getNukeCooldownSec() { return nukeCooldownSec; }
     public double getNukeRadius() { return nukeRadius; }
+    public NukeDensity getNukeDensity() { return nukeDensity; }
     public Sound getStabSound() { return stabSound; }
     public Sound getNukeSound() { return nukeSound; }
     public StrikeManager getStrikeManager() { return strikeManager; }
